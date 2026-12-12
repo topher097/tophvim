@@ -7,7 +7,6 @@
   neovim-unwrapped,
   # Set by the overlay to ensure we use a compatible version of `wrapNeovimUnstable`
   wrapNeovimUnstable,
-  neovimUtils,
 }:
 with lib;
   {
@@ -62,11 +61,24 @@ with lib;
       ))
     plugins;
 
-    # This nixpkgs util function creates an attrset
-    # that pkgs.wrapNeovimUnstable uses to configure the Neovim build.
-    neovimConfig = neovimUtils.makeNeovimConfig {
+    # Inlined from nixpkgs' neovimUtils.makeNeovimConfig (now deprecated: it only
+    # warns and returns this attrset).
+    luaEnv = neovim-unwrapped.lua.withPackages (_: []);
+    neovimConfig = {
       inherit extraPython3Packages withPython3 withRuby withNodeJs viAlias vimAlias;
       plugins = normalizedPlugins;
+      neovimRcContent = "";
+      luaRcContent = "";
+      wrapperArgs = [
+        "--prefix"
+        "LUA_PATH"
+        ";"
+        (neovim-unwrapped.lua.pkgs.luaLib.genLuaPathAbsStr luaEnv)
+        "--prefix"
+        "LUA_CPATH"
+        ";"
+        (neovim-unwrapped.lua.pkgs.luaLib.genLuaCPathAbsStr luaEnv)
+      ];
     };
 
     # This uses the ignoreConfigRegexes list to filter

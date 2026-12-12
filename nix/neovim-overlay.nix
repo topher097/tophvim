@@ -17,7 +17,7 @@ with final.pkgs.lib; let
 
   # This is the helper function that builds the Neovim derivation.
   mkNeovim = pkgs.callPackage ./mkNeovim.nix {
-      inherit (pkgs-locked) wrapNeovimUnstable neovimUtils;
+      inherit (pkgs-locked) wrapNeovimUnstable;
     };
 
   # A plugin can either be a package or an attrset, such as
