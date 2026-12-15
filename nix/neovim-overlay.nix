@@ -12,7 +12,12 @@ with final.pkgs.lib; let
 
   # Make sure we use the pinned nixpkgs instance for wrapNeovimUnstable,
   # otherwise it could have an incompatible signature when applying this overlay.
-  pkgs-locked = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  # allowUnfree: vimplugin-wezterm.nvim (molten-nvim checkInputs) became unfree
+  # in nixpkgs-26.05 and legacyPackages has no config, breaking eval.
+  pkgs-locked = import inputs.nixpkgs {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
   locked-vim-plugins = pkgs-locked.vimPlugins;
 
   # This is the helper function that builds the Neovim derivation.
